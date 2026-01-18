@@ -138,13 +138,13 @@ demo_source:
   outputs:
     dev:
       type: duckdb
-      path: 'md:demo_source'  # md: prefix connects to MotherDuck cloud
+      path: 'md:'  # md: connects to your MotherDuck account
       token: "{{ env_var('MOTHERDUCK_TOKEN') }}"
       threads: 4
 ```
 
 **Key differences from local DuckDB:**
-- `path: 'md:demo_source'` instead of a file path
+- `path: 'md:'` instead of a file path (just `md:` - schemas created automatically)
 - `token` parameter required (uses `MOTHERDUCK_TOKEN` env var)
 
 #### 5. Set Environment Variable
