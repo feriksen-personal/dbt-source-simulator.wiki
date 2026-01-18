@@ -83,7 +83,121 @@ The databases (`jaffle_shop` and `jaffle_crm`) will be created automatically as 
 
 ---
 
-### Option B: Azure SQL Setup (Cloud Demos)
+### Option B: MotherDuck Setup (Cloud Collaboration)
+
+MotherDuck is ideal for:
+- Cloud-based collaborative development
+- Shared databases across teams
+- Databricks Asset Bundle testing
+- Low-cost cloud alternative to Azure SQL
+- CI/CD with shared state
+
+#### 1. Install DuckDB Adapter
+
+MotherDuck uses the same adapter as local DuckDB:
+
+```bash
+pip install dbt-duckdb
+```
+
+#### 2. Create MotherDuck Account
+
+**Recommended: Email/Password Signup**
+
+1. Go to [https://motherduck.com/](https://motherduck.com/)
+2. Sign up with **email/password** (simplest for token-based access)
+3. Verify your email
+
+**Why email/password?**
+- Simplest token workflow
+- CI/CD friendly (no OAuth complexity)
+- Standard corporate approach
+- Works everywhere (containers, GitHub Actions, local)
+
+**Note:** While MotherDuck offers Google OAuth and GitHub OAuth, these still require generating a service token for CLI/dbt access. Email/password is more straightforward.
+
+#### 3. Get Your Service Token
+
+After signing up:
+
+1. Log in to [https://motherduck.com/](https://motherduck.com/)
+2. Click your profile icon (top right) → **Settings**
+3. Navigate to **Service Tokens** section
+4. Click **Create Token**
+5. Give it a name (e.g., "dbt-demo-source")
+6. Copy the token (looks like `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...`)
+7. **Important:** Save it immediately - you won't see it again!
+
+#### 4. Configure Profile
+
+Add to your `~/.dbt/profiles.yml`:
+
+```yaml
+demo_source:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: 'md:demo_source'  # md: prefix connects to MotherDuck cloud
+      token: "{{ env_var('MOTHERDUCK_TOKEN') }}"
+      threads: 4
+```
+
+**Key differences from local DuckDB:**
+- `path: 'md:demo_source'` instead of a file path
+- `token` parameter required (uses `MOTHERDUCK_TOKEN` env var)
+
+#### 5. Set Environment Variable
+
+Create a `.env` file or export in your shell:
+
+```bash
+export MOTHERDUCK_TOKEN=your-motherduck-service-token-here
+```
+
+**Security Note:**
+- Never commit tokens to git
+- Add `.env` to `.gitignore`
+- Use your shell's credential manager for production
+
+#### 6. Verify Connection
+
+Test your MotherDuck connection:
+
+```bash
+dbt debug --profile demo_source
+```
+
+You should see:
+```
+Connection test: [OK connection ok]
+```
+
+**First connection will:**
+- Create your database in MotherDuck cloud
+- Databases (`jaffle_shop`, `jaffle_crm`) will be visible in MotherDuck web console
+
+#### 7. MotherDuck Free Tier
+
+MotherDuck offers a **free tier** perfect for demos and development:
+
+- **Storage:** 10 GB
+- **Compute:** Shared resources
+- **Databases:** Unlimited
+- **Queries:** Unlimited
+- **Cost:** $0/month
+
+Perfect for this package's use case!
+
+**Upgrade when needed:**
+- More storage
+- Dedicated compute
+- Team collaboration features
+- See [MotherDuck pricing](https://motherduck.com/pricing) for details
+
+---
+
+### Option C: Azure SQL Setup (Cloud Demos)
 
 Azure SQL is ideal for:
 - Realistic cloud demos
